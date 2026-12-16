@@ -1,4 +1,5 @@
 import {
+  AudiotoolProjectError,
   exportAudiotoolProjectToMidi,
   getAudiotoolProjectDetails,
   inspectAudiotoolProjectReference,
@@ -91,6 +92,9 @@ audiotoolRouter.post('/audiotool/inspect', async (req, res) => {
       manifest: result.manifest
     });
   } catch (error) {
+    if (error instanceof AudiotoolProjectError && error.rpcCode) {
+      console.warn('Audiotool inspection failed', { rpcCode: error.rpcCode });
+    }
     sendError(res, error);
   }
 });

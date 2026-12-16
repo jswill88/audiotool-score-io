@@ -58,7 +58,7 @@ export async function convertAudiotoolProject({
   });
 
   if (!response.ok) {
-    throw new Error(await readErrorResponse(response));
+    throw await readErrorResponse(response);
   }
 
   return readConversionResponse(response);
@@ -85,7 +85,7 @@ export async function analyzeScoreImport({
   });
 
   if (!response.ok) {
-    throw new Error(await readErrorResponse(response));
+    throw await readErrorResponse(response);
   }
 
   return response.json() as Promise<{ plan: ScoreImportPlan }>;
@@ -123,7 +123,7 @@ export async function importScoreToAudiotool({
   });
 
   if (!response.ok) {
-    throw new Error(await readErrorResponse(response));
+    throw await readErrorResponse(response);
   }
 
   return response.json() as Promise<ScoreImportResult>;
@@ -146,7 +146,7 @@ async function requestJson<T>(
   });
 
   if (!response.ok) {
-    throw new Error(await readErrorResponse(response));
+    throw await readErrorResponse(response);
   }
 
   return response.json() as Promise<T>;
@@ -156,12 +156,17 @@ function authBody(auth: ServerAuth | null) {
   return auth ? { audiotoolAuth: auth } : {};
 }
 
-async function readErrorResponse(response: Response): Promise<string> {
+export class AudiotoolTermsRequiredError extends Error {}
+
+async function readErrorResponse(response: Response): Promise<Error> {
   try {
-    const data = await response.json() as { error?: unknown };
-    return typeof data.error === 'string' ? data.error : response.statusText;
+    const data = await response.json() as { error?: unknown; code?: unknown };
+    const message = typeof data.error === 'string' ? data.error : response.statusText;
+    return data.code === 'audiotool_terms_required'
+      ? new AudiotoolTermsRequiredError(message)
+      : new Error(message);
   } catch {
-    return response.statusText;
+    return new Error(response.statusText);
   }
 }
 

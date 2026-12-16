@@ -9,9 +9,20 @@ export class AudiotoolToMidiError extends Error {
 }
 
 export class AudiotoolProjectError extends AudiotoolToMidiError {
-  constructor(message: string, statusCode = 400) {
+  constructor(message: string, statusCode = 400, readonly rpcCode?: string) {
     super(message, statusCode);
     this.name = 'AudiotoolProjectError';
+  }
+}
+
+export class AudiotoolTermsRequiredError extends AudiotoolProjectError {
+  constructor() {
+    super(
+      'Audiotool has updated its Terms of Use. Open Audiotool with the same account and launch Studio to review them. If you accept, return here and try again.',
+      403,
+      'failed_precondition'
+    );
+    this.name = 'AudiotoolTermsRequiredError';
   }
 }
 

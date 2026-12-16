@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AudiotoolTermsRequiredError,
   convertAudiotoolProject,
   inspectAudiotoolProject,
   loadAudiotoolProjects
@@ -29,6 +30,15 @@ type UseExportWorkflowOptions = {
   setStatus: (status: AppStatus) => void;
   setViewerTab: (viewerTab: ViewerTab) => void;
 };
+
+function exportError(error: unknown, area: 'projects' | 'tracks'): AppStatus {
+  return {
+    phase: 'error',
+    message: errorMessage(error),
+    area,
+    termsRequired: error instanceof AudiotoolTermsRequiredError
+  };
+}
 
 export function useExportWorkflow({
   audiotoolAuth,
@@ -105,7 +115,7 @@ export function useExportWorkflow({
       setProjects(data.projects ?? []);
       setStatus({ phase: 'success', message: `${data.projects?.length ?? 0} projects loaded`, area: 'projects' });
     } catch (error) {
-      setStatus({ phase: 'error', message: errorMessage(error), area: 'projects' });
+      setStatus(exportError(error, 'projects'));
     }
   }, [audiotoolAuth, canUseApi, setStatus]);
 
@@ -174,7 +184,7 @@ export function useExportWorkflow({
       }
 
       setSelectedProject(null);
-      setStatus({ phase: 'error', message: errorMessage(error), area: 'projects' });
+      setStatus(exportError(error, 'projects'));
     }
   }, [audiotoolAuth, canUseApi, setStatus]);
 
@@ -224,7 +234,7 @@ export function useExportWorkflow({
         return;
       }
 
-      setStatus({ phase: 'error', message: errorMessage(error), area: 'tracks' });
+      setStatus(exportError(error, 'tracks'));
     }
   }, [
     audiotoolAuth,

@@ -1,5 +1,6 @@
 import {
   AudiotoolProjectError,
+  AudiotoolTermsRequiredError,
   AudiotoolSdkUnavailableError
 } from './errors.js';
 import {
@@ -150,7 +151,40 @@ function throwIfAudiotoolServiceError(result: unknown): asserts result is Exclud
   throwAudiotoolProjectError(result);
 }
 
+function requiresTermsAcceptance(message: string) {
+  const text = message.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
+  if (!/\b(?:terms|tos)\b/.test(text)) return false;
+
+  return /\b(?:must|need to|required to|please) (?:review and )?(?:accept|agree to)\b/.test(text)
+    || /\b(?:not|haven't|hasn't) (?:yet )?(?:been )?(?:accepted|agreed to)\b/.test(text)
+    || /\b(?:must|need to) be accepted\b/.test(text)
+    || /\bacceptance (?:of [^.]*? )?(?:is )?required\b/.test(text);
+}
+
 function throwAudiotoolProjectError(error: unknown): never {
+  // Nexus wraps a Connect error several times. Only expose its status, never RPC details.
+  const seen = new Set<Error>();
+  for (let item = error; item instanceof Error && !seen.has(item); item = item.cause) {
+    seen.add(item);
+    const code = /^\[([a-z_]{1,32})\]/.exec(item.message)?.[1];
+    if (!code) continue;
+    if (code === 'failed_precondition' && requiresTermsAcceptance(item.message)) {
+      throw new AudiotoolTermsRequiredError();
+    }
+
+    const status = statusCodeForAudiotoolError(code);
+    const message = status === 401
+      ? 'Sign in to Audiotool again.'
+      : status === 403
+        ? 'Audiotool denied access to this project.'
+        : 'Audiotool could not complete the project request.';
+    throw new AudiotoolProjectError(`${message} (${code})`, status, code);
+  }
+
+  if (Array.from(seen).some(item => item.message.includes('ProjectService.openSession'))) {
+    throw new AudiotoolProjectError('Audiotool could not open the project session.', 502);
+  }
+
   const candidate = error as { cause?: { message?: unknown }; message?: unknown };
   const message = String(
     candidate?.cause?.message ?? candidate?.message ?? 'Audiotool project request failed.'

@@ -147,7 +147,12 @@ npm test
 npm run check
 ```
 
-Last verified August 21, 2026:
+December 16, 2026 (Node 22.23.2)
+
+- All 96 tests passed. `npm run check` passed with the Vite chunk-size warning.
+- The owner confirmed project access returned after reviewing Audiotool’s updated terms. Listing projects can succeed while opening a session fails. Inspection and export now recognize common English terms prompts inside nested `failed_precondition` failures and return HTTP 403 with `audiotool_terms_required`. The Projects and Tracks panels use that code to link back to Audiotool in a new tab. Unrecognized preconditions retain a generic 502. A simulated transport verified the HTTP responses. The SDK version is unchanged.
+
+Previous verification on August 21, 2026:
 
 - `npm test`: 80 tests passed (34 Audiotool export, 42 direct MIDI/MusicXML, 3 score import, 1 web keyboard-focus regression).
 - `npm run check`: all workspace typechecks/builds/syntax checks passed. Vite still warns that local Node 22.2.0 is below its preferred 22.12+ patch level and reports large score-viewer chunks, but the build exits green.

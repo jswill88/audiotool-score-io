@@ -1,6 +1,7 @@
 export {
   AudiotoolExportNotImplementedError,
   AudiotoolProjectError,
+  AudiotoolTermsRequiredError,
   AudiotoolSdkUnavailableError,
   AudiotoolToMidiError
 } from './errors.js';

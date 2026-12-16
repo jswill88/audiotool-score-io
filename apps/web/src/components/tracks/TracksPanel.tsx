@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import {
-  AlertTriangle,
   FileCode,
   ListMusic,
   Loader2,
   SlidersHorizontal
 } from 'lucide-react';
+import { ProjectError } from '../ProjectError';
 import { SectionTitle } from '../SectionTitle';
 import { SegmentedControl } from '../SegmentedControl';
 import { SelectAllCheckbox } from '../SelectAllCheckbox';
@@ -71,9 +71,7 @@ export function TracksPanel({
   trackTitles
 }: TracksPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
-  const trackError = status?.phase === 'error' && status?.area === 'tracks'
-    ? status.message
-    : '';
+
   const tracks = manifest?.tracks ?? [];
   const selectableTrackIds = new Set(tracks
     .filter((track) => track.hasNotes === true)
@@ -133,12 +131,9 @@ export function TracksPanel({
         onToggle={onTrackToggle}
       />
 
-      {trackError ? (
-        <div className="panel-error" role="alert">
-          <AlertTriangle size={15} aria-hidden="true" />
-          <span>{trackError}</span>
-        </div>
-      ) : null}
+      {status.phase === 'error' && status.area === 'tracks' && (
+        <ProjectError status={status} />
+      )}
 
       <div className="options-bar">
         <SectionTitle icon={<SlidersHorizontal size={17} />} title="Options" />

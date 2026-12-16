@@ -191,6 +191,8 @@ Project references can be a full Audiotool Studio URL, a UUID, or a `projects/{p
 
 The web app uses Audiotool browser OAuth through `@audiotool/nexus`, exports the user's access/refresh token data, and sends those tokens to the API for server-side conversion. For scripts or server-only demos, set `AUDIOTOOL_PAT` in `.env`, or send a bearer token in the request.
 
+If you can list projects but inspection or export returns HTTP 403 with `code: "audiotool_terms_required"`, open [Audiotool](https://www.audiotool.com/) with the same account and launch Studio to review the updated terms. If you accept them, return to Score IO and retry.
+
 Fetch project details without opening the full DAW document:
 
 List accessible projects:
