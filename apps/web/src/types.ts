@@ -7,6 +7,7 @@ export type AppStatus = {
   phase: StatusPhase;
   message: string;
   area: StatusArea;
+  termsRequired?: boolean;
 };
 
 export type OutputMode = 'score' | 'parts' | 'both';

@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { AlertTriangle, Loader2, RefreshCw, Search } from 'lucide-react';
+import { Loader2, RefreshCw, Search } from 'lucide-react';
+import { ProjectError } from '../ProjectError';
 import { SectionTitle } from '../SectionTitle';
 import { ProjectList } from './ProjectList';
 import type { AppStatus, AudiotoolProject, SelectedProject } from '../../types';
@@ -27,9 +28,6 @@ export function ProjectsPanel({
   const projectInputId = useId();
   const projectHelpId = useId();
   const isInspectingProject = status?.phase === 'loading' && status?.message === 'Inspecting tracks';
-  const projectError = status?.phase === 'error' && status?.area === 'projects'
-    ? status.message
-    : '';
 
   return (
     <section className="sidebar-section grow-section project-panel">
@@ -74,12 +72,9 @@ export function ProjectsPanel({
           </button>
         </div>
       </div>
-      {projectError ? (
-        <div className="panel-error" role="alert">
-          <AlertTriangle size={15} aria-hidden="true" />
-          <span>{projectError}</span>
-        </div>
-      ) : null}
+      {status.phase === 'error' && status.area === 'projects' && (
+        <ProjectError status={status} />
+      )}
       <ProjectList
         inspectProject={inspectProject}
         projects={projects}
